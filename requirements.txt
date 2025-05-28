@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+python-dotenv
+sentence-transformers
+huggingface-hub
+chromadb
+motor
+pymongo
+gql
+google-generativeai
+langgraph
+pydantic
+pydantic-settings
+python-jose
+aiohttp
+loguru
