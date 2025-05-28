@@ -77,7 +77,7 @@ async def chat_endpoint(request: ChatRequest):
         )
         
         # Execute chat flow
-        final_state = await chat_flow.arun(state)
+        final_state = await chat_flow.ainvoke(state)
         
         # Log the interaction
         await mongodb_handler.log_user_interaction(
@@ -87,10 +87,14 @@ async def chat_endpoint(request: ChatRequest):
             metadata={"language": request.language}
         )
         
+        # Access the final state messages and context
+        final_messages = final_state["messages"]
+        last_message = final_messages[-1] if final_messages else {"content": "No response generated"}
+        
         # Return response
         return ChatResponse(
-            response=final_state.messages[-1]["content"],
-            context=final_state.context
+            response=last_message["content"],
+            context=final_state.get("context", {})
         )
     
     except Exception as e:
@@ -107,7 +111,8 @@ async def startup_event():
     try:
         # Load FAQs and generate embeddings
         with open("faqs.json", "r", encoding="utf-8") as f:
-            faqs = json.load(f)
+            data = json.load(f)
+            faqs = data["faqs"]
         
         for faq in faqs:
             embedding = embedding_service.get_faq_embedding(faq)
