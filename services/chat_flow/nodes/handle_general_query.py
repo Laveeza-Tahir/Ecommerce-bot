@@ -21,7 +21,7 @@ def handle_general_query(state: ChatState) -> ChatState:
             1. If they're asking about products, suggest using specific product search
             2. If they're asking about policies or common questions, point them to FAQs
             3. If they want personalized suggestions, mention our recommendation feature
-            
+            4. Keep the response within 2 short, clear lines.
             Provide a helpful, conversational response."""
         )
         

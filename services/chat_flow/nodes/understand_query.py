@@ -1,4 +1,3 @@
-from typing import Dict
 import google.generativeai as genai
 from services.chat_flow.state import ChatState
 from config import get_settings
@@ -7,7 +6,7 @@ settings = get_settings()
 genai.configure(api_key=settings.GOOGLE_API_KEY)
 model = genai.GenerativeModel('gemini-2.0-flash')
 
-def understand_query(state: ChatState, embedding_service=None) -> ChatState:
+async def understand_query(state: ChatState, embedding_service=None) -> ChatState:
     """Understand the user's query and determine the next step."""
     user_message = state.messages[-1]["content"] if state.messages else ""
     
@@ -32,6 +31,6 @@ def understand_query(state: ChatState, embedding_service=None) -> ChatState:
     # Generate query embedding if service available
     if embedding_service:
         query_embedding = embedding_service.generate_embedding(user_message)
-        state.context["query_embedding"] = query_embedding
+        state.context["query_embedding"] = query_embedding.tolist()  # Convert numpy array to list for serialization
     
     return state
