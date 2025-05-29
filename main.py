@@ -108,7 +108,6 @@ async def chat_endpoint(request: ChatRequest):
 @app.on_event("startup")
 async def startup_event():
     """Initialize services on startup."""
-    
     try:
         # Load FAQs and generate embeddings
         with open("faqs.json", "r", encoding="utf-8") as f:

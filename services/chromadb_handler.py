@@ -32,13 +32,9 @@ class ChromaDBHandler:
         metadata: Dict
     ) -> None:
         """Add or update a product embedding."""
-        # Normalize embedding
-        embedding_np = np.array(embedding)
-        embedding_normalized = embedding_np / np.linalg.norm(embedding_np)
-        
         self.product_collection.upsert(
             ids=[product_id],
-            embeddings=[embedding_normalized.tolist()],
+            embeddings=[embedding],
             metadatas=[metadata]
         )
     
@@ -49,13 +45,9 @@ class ChromaDBHandler:
         metadata: Dict
     ) -> None:
         """Add or update an FAQ embedding."""
-        # Normalize embedding
-        embedding_np = np.array(embedding)
-        embedding_normalized = embedding_np / np.linalg.norm(embedding_np)
-        
         self.faq_collection.upsert(
             ids=[faq_id],
-            embeddings=[embedding_normalized.tolist()],
+            embeddings=[embedding],
             metadatas=[metadata]
         )
     
@@ -66,18 +58,13 @@ class ChromaDBHandler:
         filter_dict: Optional[Dict] = None
     ) -> List[Dict]:
         """Search for similar products."""
-        # Normalize query embedding
-        query_embedding_np = np.array(query_embedding)
-        query_embedding_normalized = query_embedding_np / np.linalg.norm(query_embedding_np)
-        
         results = self.product_collection.query(
-            query_embeddings=[query_embedding_normalized.tolist()],
+            query_embeddings=[query_embedding],
             n_results=n_results,
             where=filter_dict
         )
-        
         return [
-            {"id": id, "metadata": metadata, "similarity": 1 - (distance * distance) / 2}
+            {"id": id, "metadata": metadata, "distance": distance}
             for id, metadata, distance in zip(
                 results["ids"][0],
                 results["metadatas"][0],
@@ -89,30 +76,22 @@ class ChromaDBHandler:
         self,
         query_embedding: List[float],
         n_results: int = 3,
-        min_similarity: float = 0.1  # Lowered threshold since we're using L2 distance
+        min_similarity: float = 0.7
     ) -> List[Dict]:
         """Search for relevant FAQs."""
-        
-        # Normalize query embedding
-        query_embedding_np = np.array(query_embedding)
-        query_embedding_normalized = query_embedding_np / np.linalg.norm(query_embedding_np)
-        
         results = self.faq_collection.query(
-            query_embeddings=[query_embedding_normalized.tolist()],
+            query_embeddings=[query_embedding],
             n_results=n_results
         )
-    
         
-        # Convert L2 distance to cosine similarity and filter
+        # Filter by similarity threshold
         filtered_results = []
         for id, metadata, distance in zip(
             results["ids"][0],
             results["metadatas"][0],
             results["distances"][0]
         ):
-            # Convert L2 distance to cosine similarity
-            # For normalized vectors: cosine_similarity = 1 - distance^2/2
-            similarity = 1 - (distance * distance) / 2
+            similarity = 1 - distance  # Convert distance to similarity
             if similarity >= min_similarity:
                 filtered_results.append({
                     "id": id,

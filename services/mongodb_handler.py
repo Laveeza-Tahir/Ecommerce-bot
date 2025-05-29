@@ -28,6 +28,12 @@ class MongoDBHandler:
         """Retrieve a product by ID."""
         return await self.products.find_one({"shopify_id": product_id})
     
+    
+    async def get_products_by_ids(self, product_ids: List[str]) -> List[Dict]:
+        """Retrieve multiple products by a list of product_ids."""
+        cursor = self.products.find({"product_id": {"$in": product_ids}})
+        return await cursor.to_list(length=None)
+    
     async def filter_products(
         self,
         filters: Dict,
