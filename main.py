@@ -90,16 +90,11 @@ async def chat_endpoint(request: ChatRequest):
         # Access the final state messages and context
         final_messages = final_state["messages"]
         last_message = final_messages[-1] if final_messages else {"content": "No response generated"}
-          # Filter out large data from context
-        filtered_context = {
-            k: v for k, v in final_state.get("context", {}).items()
-            if k not in ["query_embedding", "embeddings"]  # Add any other large fields to exclude
-        }
         
         # Return response
         return ChatResponse(
             response=last_message["content"],
-            context=filtered_context
+            context=final_state.get("context", {})
         )
     
     except Exception as e:
